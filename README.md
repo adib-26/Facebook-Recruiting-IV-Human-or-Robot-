@@ -10,9 +10,26 @@ Install the dependencies:
 python -m pip install -r requirements.txt
 ```
 
-Run all notebook cells from top to bottom with `train.csv`, `test.csv`, and `bids.csv` beside the notebook. These files are present in this project workspace. If you have a copy without the large bid log, download `bids.csv` from the [Kaggle competition](https://www.kaggle.com/competitions/facebook-recruiting-iv-human-or-bot).
+`train.csv` and `test.csv` are in this repository. `bids.csv` is not. The uncompressed bid log is about 882 MB, above GitHub’s 100 MB file limit, so it is listed in `.gitignore` and must be downloaded separately.
 
-`bids.csv` is required: the included bidder tables do not contain behavioral events, so the notebook stops with a clear error if the bid log is unavailable.
+1. Accept the rules for the [Facebook Recruiting IV: Human or Bot](https://www.kaggle.com/competitions/facebook-recruiting-iv-human-or-bot/rules) competition.
+2. Place `bids.csv` in the same directory as the notebook. Either method works after you are authenticated with Kaggle:
+
+```bash
+kaggle competitions download -c facebook-recruiting-iv-human-or-bot -f bids.csv.zip
+unzip bids.csv.zip
+```
+
+```python
+import kagglehub
+
+path = kagglehub.competition_download("facebook-recruiting-iv-human-or-bot")
+print("Path to competition files:", path)
+```
+
+The `kagglehub` download keeps the files in the Kaggle cache. Unzip `bids.csv.zip` from that directory, or copy the extracted `bids.csv` next to this notebook.
+
+Run every notebook cell from top to bottom. The notebook stops with a clear error if `bids.csv` is missing, because the bidder tables do not contain bid events.
 
 ## Modeling
 
@@ -29,7 +46,7 @@ On the current data, the expanded rank ensemble reached **0.9288 pooled out-of-f
 - `Detecting_Robot_Bidders.ipynb` — canonical end-to-end notebook, including a feature-engineering self-check.
 - `train.csv` — labeled bidders (`outcome`: 0 = human, 1 = bot).
 - `test.csv` — bidders to score.
-- `bids.csv` — bid-event log (large; retrieve from Kaggle if absent from your copy).
+- `bids.csv` — bid-event log. Not stored in this repository; download it from the competition page above.
 - `submission.csv` — included sample output; regenerate it by running the notebook.
 
 Dataset access and use are subject to the Kaggle competition terms.
