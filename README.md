@@ -48,6 +48,6 @@ On five stratified folds, the nested blend reached **0.9455 pooled out-of-fold R
 - `train.csv` — labeled bidders (`outcome`: 0 = human, 1 = bot).
 - `test.csv` — bidders to score.
 - `bids.csv` — bid-event log. Not stored in this repository; download it from the competition page above.
-- `submission.csv` — included sample output; regenerate it by running the notebook.
+- `submission.csv` — competition submission with exactly `bidder_id,prediction`; regenerate it by running the notebook.
 
 Dataset access and use are subject to the Kaggle competition terms.

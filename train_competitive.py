@@ -433,8 +433,8 @@ def fit_and_submit(X, X_test, y, train_ids, test_ids, tables, positive_weight, w
         estimator.fit(x_train, y)
         ranks.append(pd.Series(estimator.predict_proba(x_test)[:, 1]).rank(pct=True).to_numpy())
     blended = np.clip(np.column_stack(ranks) @ weights, 0, 1)
-    submission = pd.DataFrame({"bidder_id": test_ids.to_numpy(), "outcome": blended})
-    if len(submission) != len(test_ids) or not submission["outcome"].between(0, 1).all():
+    submission = pd.DataFrame({"bidder_id": test_ids.to_numpy(), "prediction": blended})
+    if len(submission) != len(test_ids) or not submission["prediction"].between(0, 1).all():
         raise RuntimeError("Submission failed validation.")
     submission.to_csv(DATA_DIR / "submission.csv", index=False)
 
