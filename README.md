@@ -1,6 +1,6 @@
 # Facebook Recruiting IV: Human or Robot?
 
-This project predicts the likelihood that an auction bidder is an automated bot. The complete, supported workflow is in **`Detecting_Robot_Bidders.ipynb`**; there is no separate training script.
+This project predicts the likelihood that an auction bidder is an automated bot. Run **`Detecting_Robot_Bidders.ipynb`** from top to bottom. The submission model is `train_competitive.py`, which the notebook calls after the exploratory charts.
 
 ## Run the notebook
 
@@ -33,17 +33,18 @@ Run every notebook cell from top to bottom. The notebook stops with a clear erro
 
 ## Modeling
 
-The notebook loads only required event columns and uses categorical dtypes to reduce the memory footprint of the large bid log. It engineers bidder-level counts, entity diversity, inter-bid timing quantiles, simultaneous bids, per-entity concentration/entropy, and auction-crowding features. It compares Extra Trees, LightGBM, and HistGradientBoosting on identical stratified folds, then rank-averages core and extended models to reduce dependence on one learner.
+The bid clock is obfuscated, but the log is three 3-day chunks separated by identical 11-day gaps. The model restarts the clock in each chunk, so delays are not inflated by those holes, and it uses the repeated weekday and 30-minute pattern. Humans concentrate in waking hours; bots do not.
 
-The notebook includes publication-style charts for class balance, bid-volume distributions, cross-validated model comparisons, ROC and precision–recall curves, and feature importance.
+Bidder features include bid counts and diversity, inter-bid timing, response time to the previous other bidder in the same auction, bids placed between a bidder’s own successive bids, 5- and 20-minute bursts, merchandise and country mix, and entropy of IPs and URLs inside each auction. A further set of features is the share of a bidder’s IPs, devices, and URLs that were also used by a different labeled bot. Those overlap features are fit on the training side of each fold, so a held-out bidder never contributes their own label.
 
-`submission.csv` contains rank-averaged bot scores in `[0, 1]` rather than calibrated probabilities; this preserves the ranking needed for ROC AUC evaluation. The notebook reports out-of-fold ROC AUC and average precision. Since model comparisons use the same folds, treat their results as tuning estimates—not independent test or leaderboard scores.
+LightGBM, XGBoost, and a three-seed random forest are blended by rank. Blend weights are chosen on the other folds, then the models are refit on every labeled bidder. `submission.csv` stores that blended rank in `[0, 1]`.
 
-On the current data, the expanded rank ensemble reached **0.9288 pooled out-of-fold ROC AUC** (mean fold AUC **0.9300 ± 0.0102**). This is a validation result, not a top-50 guarantee; only a Kaggle submission can establish leaderboard rank.
+On five stratified folds, the nested blend reached **0.9455 pooled out-of-fold ROC AUC** (mean fold **0.9464 ± 0.0107**). XGBoost alone was 0.9457 pooled. Around rank 40, the public leaderboard is about 0.934. This validation result sits above that line, but it is not a leaderboard score. On this competition, public scores have landed below strong cross-validation numbers. Upload `submission.csv` to confirm the rank.
 
 ## Files
 
-- `Detecting_Robot_Bidders.ipynb` — canonical end-to-end notebook, including a feature-engineering self-check.
+- `Detecting_Robot_Bidders.ipynb` — end-to-end notebook, including a feature-engineering self-check and the submission run.
+- `train_competitive.py` — submission model: chunk-aware timing, response time, bot-overlap features, and the rank blend.
 - `train.csv` — labeled bidders (`outcome`: 0 = human, 1 = bot).
 - `test.csv` — bidders to score.
 - `bids.csv` — bid-event log. Not stored in this repository; download it from the competition page above.
